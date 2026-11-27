@@ -24,11 +24,12 @@ _Only Cloud Knows_ is a Chrome extension that decides what is art through Google
 
 ## Installation
 
-1. [Clone the repo](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository), or download zip (click the green `Code` button at the upper right of the repo contents, then select `Download ZIP` in the menu) and unzip it.
-2. Enter the `src` folder, rename `config.json-EXAMPLE` to `config.json`, and specify your API key. (To create an API key, follow the instructions [here](https://cloud.google.com/vision/docs/setup).)
-3. Type `chrome://extensions` in the Chrome Address bar, or select "Window > Extensions" from the menu bar.
+1. Click the `Code` button above the list of files, then either [clone the repo](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) or select `Download ZIP` from the menu and unzip it.
+2. Enter the `src` folder, rename `config.json-EXAMPLE` to `config.json`, and specify your API key. (To create an API key, [follow the instructions](https://cloud.google.com/vision/docs/setup).)
+3. Type `chrome://extensions` in the Chrome address bar.
 4. Ensure the `Developer mode` switch is turned on in the top right.
-5. Click the `Load Unpacked` button at the top left to select the `OnlyCloudKnows` folder.
+5. Click the `Load unpacked` button at the top left and select the project folder.
+6. Click the extension's icon in the toolbar to turn it on. The badge will change from `Off` to `%Art`.
 
 ## Setup
 
