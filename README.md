@@ -2,7 +2,7 @@
 
 [Video Documentation](https://vimeo.com/872448154)
 
-<img alt="ockDesktopScreenshot" src="https://github.com/user-attachments/assets/86d2f8db-9286-46b2-bcf3-b12a9d25e8d3" />
+![Only Cloud Knows Desktop Screenshot](https://github.com/user-attachments/assets/86d2f8db-9286-46b2-bcf3-b12a9d25e8d3)
 
 ## Description
 
@@ -10,17 +10,17 @@ _Only Cloud Knows_ is a Chrome extension that decides what is art through Google
 
 ## Bibliography
 
-- Bridle, James. _New Dark Age: Technology and the End of the Future_. Verso, 2019.
-- Crawford, Kate. _Atlas of AI: Power, Politics, and the Planetary Costs of Artificial Intelligence_. Yale University Press, 2022.
+- Bridle, James. _New Dark Age: Technology and the End of the Future_. Verso, 2018.
+- Crawford, Kate. _Atlas of AI: Power, Politics, and the Planetary Costs of Artificial Intelligence_. Yale University Press, 2021.
 - Fisher, Anna Watkins. _The Play in the System: The Art of Parasitical Resistance_. Duke University Press, 2020.
 - Fisher, Mark. _Ghosts of My Life: Writings on Depression, Hauntology and Lost Futures_. Zero Books, 2014.
 - Harari, Yuval Noah. _Homo Deus: A Brief History of Tomorrow_. Harvill Secker, 2016.
 - Hui, Yuk. _Art and Cosmotechnics_. University of Minnesota Press, 2021.
-- Naimark, Michael. [“First Word Art / Last Word Art.”](http://www.naimark.net/writing/firstword.html) _FineArtForum_, vol. 15, no. 8, Aug. 2001.
+- Naimark, Michael. "[First Word Art / Last Word Art](http://www.naimark.net/writing/firstword.html)." _FineArtForum_, vol. 15, no. 8, Aug. 2001.
 - Stiegler, Bernard. _Nanjing Lectures (2016-2019)_. Edited and translated by Daniel Ross, Open Humanities Press, 2020.
 - Vaidhyanathan, Siva. _The Googlization of Everything (And Why We Should Worry)_. University of California Press, 2011.
 - Virilio, Paul. _The Vision Machine_. Translated by Julie Rose, Indiana University Press, 1994.
-- Wiener, Norbert. _The Human Use of Human Beings_. Houghton Mifflin, 1950.
+- Wiener, Norbert. _The Human Use of Human Beings: Cybernetics and Society_. Houghton Mifflin, 1950.
 
 ## Installation
 
@@ -33,14 +33,15 @@ _Only Cloud Knows_ is a Chrome extension that decides what is art through Google
 
 ## Setup
 
-![ockSetup](https://github.com/user-attachments/assets/c86d5c9d-5fbb-4a57-be1b-9d0dc55b386b)
-This setup is based on an exhibition concept originally conceived and conducted by Raiden INST.
+![Only Cloud Knows Exhibition Setup](https://github.com/user-attachments/assets/c86d5c9d-5fbb-4a57-be1b-9d0dc55b386b)
+
+This setup is based on an exhibition concept originally conceived and realized by Raiden INST.
 
 ## Acknowledgment
 
-Special thanks to [Daniel C. Howe](https://rednoise.org/daniel/) for his inspirational [AdLiPo](https://rednoise.org/daniel/pages/adlipo/) software, and helpful critical comments on the prototype.
+Special thanks to [Daniel C. Howe](https://rednoise.org/daniel/) for his inspirational [AdLiPo](https://rednoise.org/daniel/pages/adlipo/) software and helpful critical comments on the prototype.
 
-This project is supported by Raiden INST's Emerging Sci-Tech Artist Awards 2nd season in 2023. Thanks to Yu Han, Songhao Huang, and Xueqing Yu.
+This project was supported by Raiden INST's Emerging Sci-Tech Artist Awards (season 2, 2023). Thanks to Yu Han, Songhao Huang, and Xueqing Yu.
 
 ## License
 
