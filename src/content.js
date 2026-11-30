@@ -21,19 +21,19 @@ const createContainer = () => {
   const container = document.createElement('div');
   Object.assign(container.style, {
     position: 'relative',
+    width: '100%',
+    height: '100%',
     border: '0',
     backgroundColor: 'transparent',
   });
   return container;
 };
 
-const createTextDiv = (image) => {
+const createTextDiv = () => {
   const textDiv = document.createElement('div');
   Object.assign(textDiv.style, {
     position: 'absolute',
     zIndex: 100,
-    width: `${image.offsetWidth}px`,
-    height: `${image.offsetHeight}px`,
     left: '0',
     color: 'red',
     fontFamily: `${FONT_NAME}`,
@@ -70,18 +70,23 @@ const cycleLabels = (image, labels, textDiv, textSpan) => {
     currentId: null,
   };
 
+  const renderLabel = () => {
+    textSpan.innerText = labels[counter];
+    // Resize the text block for each label update, as the image size may have changed.
+    textDiv.style.width = `${image.offsetWidth}px`;
+    textDiv.style.height = `${image.offsetHeight}px`;
+    fitAndCenterTextInImage(image, textDiv, textSpan);
+  };
+
   const updateLabel = (timestamp) => {
     if (start === undefined) start = timestamp;
     const elapsed = timestamp - start;
 
+    // Wait one second before displaying the first label.
+    // Rendering immediately can misplace the text if the layout has not settled yet.
     if (elapsed >= 1000) {
-      counter++;
-      if (counter >= labels.length) {
-        counter = 0;
-      }
-      textSpan.innerText = labels[counter];
-      fitAndCenterTextInImage(image, textDiv, textSpan);
-
+      renderLabel();
+      counter = (counter + 1) % labels.length;
       start = timestamp;
     }
 
@@ -98,7 +103,7 @@ const overlayArtLabelsOverImage = (image, labels) => {
   image.classList.add(IMAGE_CLASSNAME);
   const container = createContainer();
   container.className = CONTAINER_CLASSNAME;
-  const textDiv = createTextDiv(image);
+  const textDiv = createTextDiv();
   const textSpan = document.createElement('span');
 
   parentElement.insertBefore(container, image);
