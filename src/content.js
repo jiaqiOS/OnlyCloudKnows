@@ -11,6 +11,8 @@ const IMAGE_CLASSNAME = 'ock-extension-labeledImage';
 const MIN_IMAGE_SIZE = 60;
 const PROCESSED_IMAGE_URLS = new Set();
 
+let isSetup = false;
+
 const lifecycle = {
   mutationObserver: null,
   intersectionObserver: null,
@@ -36,7 +38,7 @@ const createTextDiv = () => {
     zIndex: 100,
     left: '0',
     color: 'red',
-    fontFamily: `${FONT_NAME}`,
+    fontFamily: FONT_NAME,
     fontStyle: 'normal',
     textTransform: 'capitalize',
     textAlign: 'start',
@@ -120,7 +122,7 @@ const requestLabelDetectionForImage = (image, url) => {
   chrome.runtime.sendMessage(message, (response) => {
     if (chrome.runtime.lastError) {
       console.warn(chrome.runtime.lastError.message);
-    } else if (response && response.length > 0) {
+    } else if (isSetup && response && response.length > 0) {
       overlayArtLabelsOverImage(image, response);
     }
   });
@@ -209,11 +211,15 @@ const loadWebFont = async () => {
 };
 
 const setup = async () => {
+  if (isSetup) return;
+  isSetup = true;
+
   try {
     await loadWebFont();
   } catch (e) {
     console.error('Failed to load DejaVu font:', e);
   }
+  if (!isSetup) return;
 
   const elements = document.querySelectorAll('img, *[style]');
   observeVisible(elements);
@@ -265,6 +271,7 @@ const removeOverlaysAndRestoreImages = () => {
 };
 
 const teardown = () => {
+  isSetup = false;
   cleanupLifecycle();
   removeOverlaysAndRestoreImages();
   PROCESSED_IMAGE_URLS.clear();
