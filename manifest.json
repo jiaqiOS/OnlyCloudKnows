@@ -26,11 +26,11 @@
   "web_accessible_resources": [
     {
       "resources": ["fonts/*.woff2"],
-      "matches": ["<all_urls>"]
+      "matches": ["http://*/*", "https://*/*"]
     }
   ],
-  "permissions": ["activeTab", "scripting", "storage", "tabs"],
-  "host_permissions": ["<all_urls>"],
+  "permissions": ["storage"],
+  "host_permissions": ["http://*/*", "https://*/*"],
   "action": {
     "default_icon": {
       "16": "icons/icon16.png",
