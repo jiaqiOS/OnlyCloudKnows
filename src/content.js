@@ -1,13 +1,16 @@
-// The typeface's name suggests that a model can only recognize what it has already seen.
+// Class names assigned to elements by this script.
+const PARENT_CLASSNAME = 'ock-extension-parent';
+const CONTAINER_CLASSNAME = 'ock-extension-container';
+const IMAGE_CLASSNAME = 'ock-extension-image';
+
+// The typeface's name suggests that a model can only recognize
+// what it has already seen.
 const FONT_NAME = 'DejaVu Sans Condensed Bold';
-const PATH_TO_FONT = chrome.runtime.getURL(
+const FONT_URL = chrome.runtime.getURL(
   'fonts/dejavu-sans-condensed-bold-webfont.woff2',
 );
 
-const PARENT_CLASSNAME = 'ock-extension-parentElement';
-const CONTAINER_CLASSNAME = 'ock-extension-injectedContainer';
-const IMAGE_CLASSNAME = 'ock-extension-labeledImage';
-
+const IMAGE_CANDIDATE_SELECTOR = 'img, *[style]';
 const MIN_IMAGE_SIZE = 60;
 const PROCESSED_IMAGE_URLS = new Set();
 
@@ -60,7 +63,7 @@ const fitAndCenterTextInImage = (image, textDiv, textSpan) => {
       }px`;
     },
     fail: () => {
-      console.warn('Unable to resize text for image:', image);
+      console.warn('Unable to fit font size for image:', image);
     },
   });
 };
@@ -68,13 +71,12 @@ const fitAndCenterTextInImage = (image, textDiv, textSpan) => {
 const cycleLabels = (image, labels, textDiv, textSpan) => {
   let counter = 0;
   let start;
-  const animation = {
-    currentId: null,
-  };
+  const animation = { currentId: null };
 
   const renderLabel = () => {
     textSpan.innerText = labels[counter];
-    // Resize the text block for each label update, as the image size may have changed.
+    // Resize the text block for each label update,
+    // as the image size may have changed.
     textDiv.style.width = `${image.offsetWidth}px`;
     textDiv.style.height = `${image.offsetHeight}px`;
     fitAndCenterTextInImage(image, textDiv, textSpan);
@@ -83,9 +85,9 @@ const cycleLabels = (image, labels, textDiv, textSpan) => {
   const updateLabel = (timestamp) => {
     if (start === undefined) start = timestamp;
     const elapsed = timestamp - start;
-
     // Wait one second before displaying the first label.
-    // Rendering immediately can misplace the text if the layout has not settled yet.
+    // Rendering immediately can misplace the text
+    // if the layout has not settled yet.
     if (elapsed >= 1000) {
       renderLabel();
       counter = (counter + 1) % labels.length;
@@ -128,32 +130,16 @@ const requestLabelDetectionForImage = (image, url) => {
   });
 };
 
-const processUrlIfNew = (url) => {
-  if (url && !PROCESSED_IMAGE_URLS.has(url)) {
-    PROCESSED_IMAGE_URLS.add(url);
-    return true;
-  }
-  return false;
-};
-
-const extractImageUrlFrom = (element) => {
-  if (
-    element.offsetWidth < MIN_IMAGE_SIZE ||
-    element.offsetHeight < MIN_IMAGE_SIZE
-  ) {
-    return;
-  }
-
-  let url = '';
+const extractImageUrl = (element) => {
   try {
     if (element.tagName.toLowerCase() === 'img') {
-      url = new URL(element.currentSrc || element.src, window.location.href)
+      return new URL(element.currentSrc || element.src, window.location.href)
         .href;
     } else if (element.style.backgroundImage) {
       const backgroundImageUrl = element.style.backgroundImage
         .replace(/^url\(["']?/, '')
         .replace(/["']?\)$/, '');
-      url = new URL(backgroundImageUrl, window.location.href).href;
+      return new URL(backgroundImageUrl, window.location.href).href;
     }
   } catch (e) {
     console.warn(
@@ -162,76 +148,82 @@ const extractImageUrlFrom = (element) => {
       e,
     );
   }
-
-  if (processUrlIfNew(url)) {
-    requestLabelDetectionForImage(element, url);
-  }
+  return '';
 };
 
-const initIntersectionObserver = () => {
+const processImageCandidate = (element) => {
+  if (
+    element.offsetWidth < MIN_IMAGE_SIZE ||
+    element.offsetHeight < MIN_IMAGE_SIZE
+  ) {
+    return;
+  }
+
+  const url = extractImageUrl(element);
+  if (!url || PROCESSED_IMAGE_URLS.has(url)) return;
+  PROCESSED_IMAGE_URLS.add(url);
+  requestLabelDetectionForImage(element, url);
+};
+
+const observeIntersection = (elements) => {
   if (!lifecycle.intersectionObserver) {
     lifecycle.intersectionObserver = new IntersectionObserver(
       (entries, observer) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            extractImageUrlFrom(entry.target);
+            processImageCandidate(entry.target);
             observer.unobserve(entry.target);
           }
         });
       },
-      {
-        root: null,
-        rootMargin: '0px',
-        threshold: 0.5,
-      },
     );
   }
-};
 
-const observeVisible = (elements) => {
-  initIntersectionObserver();
   elements.forEach((element) =>
     lifecycle.intersectionObserver.observe(element),
   );
 };
 
-const handleAddedElements = (summaries) => {
-  const summary = summaries[0];
-  observeVisible(summary.added);
+const observeMutation = () => {
+  try {
+    lifecycle.mutationObserver = new MutationSummary({
+      callback: (summaries) => {
+        // Each query returns a summary of changes.
+        // Currently there is only one query.
+        const summary = summaries[0];
+        observeIntersection(summary.added);
+      },
+      queries: [{ element: IMAGE_CANDIDATE_SELECTOR }],
+    });
+  } catch (e) {
+    console.error('Failed to initialize MutationSummary:', e);
+  }
 };
 
-let isWebFontLoaded = false;
+let isFontLoaded = false;
 
-const loadWebFont = async () => {
-  if (isWebFontLoaded) return;
-  const webfont = new FontFace(FONT_NAME, `url(${PATH_TO_FONT})`);
-  await webfont.load();
-  document.fonts.add(webfont);
-  isWebFontLoaded = true;
+const loadFont = async () => {
+  if (isFontLoaded) return;
+  try {
+    const dejaVuFont = new FontFace(FONT_NAME, `url(${FONT_URL})`);
+    await dejaVuFont.load();
+    document.fonts.add(dejaVuFont);
+    isFontLoaded = true;
+  } catch (e) {
+    console.error('Failed to load DejaVu font:', e);
+  }
 };
 
 const setup = async () => {
   if (isSetup) return;
   isSetup = true;
 
-  try {
-    await loadWebFont();
-  } catch (e) {
-    console.error('Failed to load DejaVu font:', e);
-  }
+  await loadFont();
   if (!isSetup) return;
 
-  const elements = document.querySelectorAll('img, *[style]');
-  observeVisible(elements);
-
-  try {
-    lifecycle.mutationObserver = new MutationSummary({
-      callback: handleAddedElements,
-      queries: [{ element: 'img, *[style]' }],
-    });
-  } catch (e) {
-    console.error('Failed to initialize MutationSummary:', e);
-  }
+  observeMutation();
+  const elements = document.querySelectorAll(IMAGE_CANDIDATE_SELECTOR);
+  observeIntersection(elements);
 };
 
 const cleanupLifecycle = () => {
@@ -261,10 +253,12 @@ const removeOverlaysAndRestoreImages = () => {
       const container = containers[0];
       const image = container.getElementsByClassName(IMAGE_CLASSNAME)[0];
       if (image) {
-        parentElement.insertBefore(image, container);
-        parentElement.removeChild(container);
+        container.before(image);
         image.classList.remove(IMAGE_CLASSNAME);
       }
+      // Remove the container even if no image is found
+      // to prevent an infinite loop.
+      container.remove();
     }
     parentElement.classList.remove(PARENT_CLASSNAME);
   }
@@ -281,14 +275,12 @@ chrome.storage.local.get(['status']).then((storedSetting) => {
   if (storedSetting.status) setup();
 });
 
-chrome.storage.onChanged.addListener((changes) => {
-  const changedItems = Object.keys(changes);
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName !== 'local' || !changes.status) return;
 
-  for (const item of changedItems) {
-    if (changes[item].newValue) {
-      setup();
-    } else {
-      teardown();
-    }
+  if (changes.status.newValue) {
+    setup();
+  } else {
+    teardown();
   }
 });

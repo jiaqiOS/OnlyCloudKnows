@@ -6,6 +6,7 @@ const ART_CATEGORIES = [
   'Artist',
   'Artwork',
   'Art exhibition',
+  'Art museum',
   'Child art',
   'Creative arts',
   'Environmental art',
@@ -34,7 +35,7 @@ const fetchApiKey = async () => {
   }
 };
 
-const filterArt = (labels) => {
+const filterArtLabels = (labels) => {
   if (!labels) return [];
 
   console.group('Detected Labels');
@@ -46,7 +47,6 @@ const filterArt = (labels) => {
   const artLabels = labels
     .filter((label) => ART_CATEGORIES.includes(label.description))
     .map((label) => `${(label.score * 100).toFixed(1)}% ${label.description}`);
-
   return artLabels;
 };
 
@@ -56,14 +56,15 @@ const detectLabelsWithVisionApi = async (base64, sendResponse) => {
   const labelDetectionRequest = {
     requests: [
       {
-        image: { content: '' + base64 + '' },
+        image: { content: base64 },
         features: [
           {
             type: 'LABEL_DETECTION',
             maxResults: 30,
             // Detection results in the existing image and video documentation
-            // were generated with the label detection model that preceded Google's August 23, 2024 update.
-            // See: https://cloud.google.com/vision/docs/release-notes#August_23_2024
+            // were generated with the label detection model
+            // that preceded Google's August 23, 2024 update. See:
+            // https://cloud.google.com/vision/docs/release-notes#August_23_2024
             // model: 'builtin/legacy',
           },
         ],
@@ -89,8 +90,7 @@ const detectLabelsWithVisionApi = async (base64, sendResponse) => {
 
     const labelDetectionJson = await labelDetectionResponse.json();
     const labelAnnotations = labelDetectionJson.responses[0].labelAnnotations;
-
-    sendResponse(filterArt(labelAnnotations));
+    sendResponse(filterArtLabels(labelAnnotations));
   } catch (e) {
     console.error('Failed to detect labels with Vision API:', e);
   }
@@ -110,14 +110,12 @@ const convertBlobToBase64 = async (imageBlob) => {
 const fetchImageBlob = async (url, sendResponse) => {
   try {
     const imageBlobResponse = await fetch(url);
-
     if (!imageBlobResponse.ok) {
       throw new Error(`HTTP error! status: ${imageBlobResponse.status}`);
     }
 
     const imageBlob = await imageBlobResponse.blob();
     const base64 = await convertBlobToBase64(imageBlob);
-
     detectLabelsWithVisionApi(base64, sendResponse);
   } catch (e) {
     console.error('Failed to fetch image blob for URL:', url, e);
@@ -132,9 +130,10 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   }
 });
 
-// Toggle extension on icon click
-// Logic adapted from Kyle McDonald's COVID Pause (https://github.com/kylemcdonald/COVIDPause)
-const toggleBadgeStatus = (isEnabled) => {
+// Toggle the extension on icon click.
+// Logic adapted from Kyle McDonald's COVID Pause:
+// https://github.com/kylemcdonald/COVIDPause
+const setBadgeStatus = (isEnabled) => {
   chrome.action.setBadgeBackgroundColor({ color: 'white' });
   const badgeText = isEnabled ? '%Art' : 'Off';
   const badgeTextColor = isEnabled ? 'red' : 'gray';
@@ -144,17 +143,16 @@ const toggleBadgeStatus = (isEnabled) => {
 
 const updateExtensionStatus = (isEnabled) => {
   chrome.storage.local.set({ status: isEnabled }).then(() => {
-    toggleBadgeStatus(isEnabled);
+    setBadgeStatus(isEnabled);
   });
 };
 
-// chrome.storage.local.get(['status']).then((defaultSetting) => {
-//   if (typeof defaultSetting.status === 'undefined') {
-updateExtensionStatus(false); // Always reset to disabled on background load
-//   } else {
-//     updateExtensionStatus(defaultSetting.status);
-//   }
-// });
+chrome.runtime.onStartup.addListener(() => updateExtensionStatus(false));
+chrome.runtime.onInstalled.addListener(() => updateExtensionStatus(false));
+
+chrome.storage.local.get(['status']).then((storedSetting) => {
+  setBadgeStatus(storedSetting.status === true);
+});
 
 chrome.action.onClicked.addListener(() => {
   chrome.storage.local.get(['status']).then((storedSetting) => {
