@@ -56,7 +56,6 @@ const fitAndCenterTextInImage = (image, textDiv, textSpan) => {
   TextFill(textDiv, {
     minFontPixels: 1,
     maxFontPixels: 300,
-    autoResize: true,
     success: () => {
       textDiv.style.top = `${
         (image.offsetHeight - textSpan.offsetHeight) * 0.5

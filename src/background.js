@@ -74,7 +74,6 @@ const detectLabelsWithVisionApi = async (base64, sendResponse) => {
 
   const options = {
     method: 'POST',
-    cache: 'no-cache',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(labelDetectionRequest),
   };
@@ -99,12 +98,11 @@ const detectLabelsWithVisionApi = async (base64, sendResponse) => {
 const convertBlobToBase64 = async (imageBlob) => {
   const base64Data = await new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onloadend = () => resolve(reader.result);
+    reader.onload = () => resolve(reader.result);
     reader.onerror = (error) => reject(error);
     reader.readAsDataURL(imageBlob);
   });
-
-  return base64Data.toString().replace(/^data:(.*,)?/, '');
+  return base64Data.replace(/^data:(.*,)?/, '');
 };
 
 const fetchImageBlob = async (url, sendResponse) => {
