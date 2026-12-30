@@ -18,7 +18,7 @@
       "matches": ["http://*/*", "https://*/*"],
       "js": [
         "libraries/mutation-summary.js",
-        "libraries/textfill.min.js",
+        "libraries/textfill.js",
         "src/content.js"
       ]
     }
